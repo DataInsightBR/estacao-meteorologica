@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estação Meteorológica</title>
+
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #eef2f3;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .estacao {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        text-align: center;
+        width: 300px;
+    }
+
+    .local {
+        font-size: 1.2rem;
+        color: #666;
+        margin-bottom: 5px;
+    }
+
+    .temp {
+        font-size: 3.5rem;
+        font-weight: bold;
+        color: #222;
+        margin: 10px 0;
+    }
+
+    .dados-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 20px;
+        border-top: 1px solid #eee;
+        padding-top: 15px;
+    }
+
+    .item {
+        font-size: 0.9rem;
+        color: #555;
+    }
+
+    .label {
+        font-weight: bold;
+        color: #888;
+        display: block;
+        margin-bottom: 3px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="estacao">
+    <div class="local" id="cidade">Carregando...</div>
+
+    <div class="temp">
+        <span id="temperatura">--</span>°C
+    </div>
+
+    <div class="dados-grid">
+        <div class="item">
+            <span class="label">Umidade</span>
+            <span id="umidade">--</span>%
+        </div>
+
+        <div class="item">
+            <span class="label">Vento</span>
+            <span id="vento">--</span> km/h
+        </div>
+    </div>
+</div>
+
+<script>
+    // Coordenadas Presidente Prudente (SP) Brasil
+    const lat = -22.12556;
+    const lon = -51.38889;
+
+    // URL CORRETA da API Open-Meteo
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`;
+
+    async function atualizarEstacao() {
+        try {
+            const resposta = await fetch(url);
+
+            if (!resposta.ok) {
+                throw new Error("Erro ao buscar dados");
+            }
+
+            const dados = await resposta.json();
+
+            // Atualiza os dados na tela
+            document.getElementById('temperatura').innerText =
+                Math.round(dados.current.temperature_2m);
+
+            document.getElementById('umidade').innerText =
+                dados.current.relative_humidity_2m;
+
+            document.getElementById('vento').innerText =
+                Math.round(dados.current.wind_speed_10m);
+
+            document.getElementById('cidade').innerText =
+                "Presidente Prudente (SP)";
+
+        } catch (erro) {
+            console.error("Falha na conexão:", erro);
+            document.getElementById('cidade').innerText =
+                "Erro ao carregar dados";
+        }
+    }
+
+    // Executa ao abrir a página
+    atualizarEstacao();
+</script>
+
+</body>
+</html>
